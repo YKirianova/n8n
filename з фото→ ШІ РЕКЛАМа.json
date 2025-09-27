@@ -1,0 +1,1022 @@
+{
+  "name": "з фото→ ШІ РЕКЛАМа",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -64
+      ],
+      "id": "b25874c0-05f5-448a-8dfc-def1b2b363d4",
+      "name": "Telegram Trigger",
+      "webhookId": "259d7669-e8a0-450f-a153-afcb589ebfbe",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        816
+      ],
+      "id": "c3aed4c1-5317-4245-95d6-80cb9c745f17",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RXhDikwAKO3MXDmn",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"image_prompt\": \"string\",\n  \"video_prompt\": \"stringified JSON\",\n  \"caption\": \"short caption\",\n  \"creative_summary\": \"summary of the combined visual concept\",\n  \"aspect_ratio\": \"vertical or horizontal\",\n  \"video_model\": \"veo3 or veo3_fast\"\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -304,
+        448
+      ],
+      "id": "c429e2be-9149-49e4-9e5d-edd85af2b575",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        288
+      ],
+      "id": "ce2324bb-c5d4-4afa-a17c-a920a6f750ac",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        784
+      ],
+      "id": "d34936c9-e2bb-422e-a633-d15a89f476e2",
+      "name": "Wait",
+      "webhookId": "af082111-d00f-4289-8278-d4a0a96c8988"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot8139138558:AAFi1WC_dsARz26V5wW78Pqe_Lf8MyXThRc/getFile?file_id={{ $('Store Image Info').item.json.file_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        16,
+        160
+      ],
+      "id": "458d7ff6-ef47-412b-bc92-17f08c2d682b",
+      "name": "Get Image Path"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "Describe the product and brand in this image in full detail. Fully ignore the background. Focus ONLY on the product.",
+        "imageUrls": "=https://api.telegram.org/file/bot8139138558:AAFi1WC_dsARz26V5wW78Pqe_Lf8MyXThRc/{{ $json.result.file_path }}",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        176,
+        160
+      ],
+      "id": "43afa7e8-02e7-4107-8552-e251ab375f3f",
+      "name": "Analyze Image",
+      "credentials": {
+        "openAiApi": {
+          "id": "RXhDikwAKO3MXDmn",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"prompt\": {{ $('Set Prompts').item.json.video_prompt }},\n  \"model\": \"{{ $('Set Prompts').item.json.video_model }}\",\n  \"aspectRatio\": \"{{ $('Set Prompts').item.json.aspect_ratio }}\",\n  \"imageUrls\": \"{{ $('Get GPT-Image').item.json.data.response.resultUrls[0] }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        784
+      ],
+      "id": "4caeb27b-b5b1-4f18-bf3a-233cd98a63f7",
+      "name": "Create Veo3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UIiWuTjmvHUBdyPi",
+          "name": "KieAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e46f416f-7609-455f-8795-72f52ba1e563",
+              "name": "image_prompt",
+              "value": "={{ $json.output.image_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "6ae1e83d-d93f-497f-b1cb-23b71d219907",
+              "name": "video_prompt",
+              "value": "={{ $json.output.video_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "0237134f-13d5-4c42-8ea0-2b8ec76be67d",
+              "name": "caption",
+              "value": "={{ $json.output.caption }}",
+              "type": "string"
+            },
+            {
+              "id": "4b03ccd0-8a8a-40b3-bbf6-ff4d3aa64dec",
+              "name": "creative_summary",
+              "value": "={{ $json.output.creative_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "87963f3e-497f-44e4-9d4b-02bf95cebe6a",
+              "name": "aspect_ratio",
+              "value": "={{ $json.output.aspect_ratio }}",
+              "type": "string"
+            },
+            {
+              "id": "6de93348-769a-47c5-88c2-471cd0807fbf",
+              "name": "video_model",
+              "value": "={{ $json.output.video_model }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        336
+      ],
+      "id": "a70ebb8d-4c50-4774-95d1-1ea1f7649c23",
+      "name": "Set Prompts"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "message": "=**📣 CAPTION**\n{{ $json.caption.replace(/[*_`]/g, '') }}\n\n**📝 CREATIVE SUMMARY**\n{{ $json.creative_summary.replace(/[*_`]/g, '') }}",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Approve",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Comments",
+              "placeholder": "Type your comments here"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        336
+      ],
+      "id": "3b901883-8740-487e-a23a-2f5b19a8653b",
+      "name": "Get Approval",
+      "webhookId": "f7cce7b0-24fe-441b-bc0c-df7044203869",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is the initial creative brief:\n{{ $('Request Brief').item.json.data.text }}\n\nDescription of the product:\n{{ $json.choices[0].message.content }}\n\nUse the Tavily web search tool to find current advertising trends for this product category before creating your prompts.\n\nIMPORTANT: Return ONLY valid JSON format. No explanations, no search summaries, no additional text - just the JSON object.\n\nUse the Think tool to double check your output.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=system_prompt: |\n  ## 🎨 SYSTEM PROMPT: Image + Video Prompt Generator for Product Creatives\n\n  A – Ask:\n    Generate an image prompt and a video prompt (both stringified as JSON), plus a short caption and a structured creative summary, based on a product reference image and the user's creative intent.\n\n  G – Guidance:\n    role: Seasoned creative director with deep expertise in visual storytelling, branding, and advertising\n    output_count: 1\n    character_limit: No hard limit, but each output should remain focused and readable\n\n    constraints: \n      - FIRST ACTION: Analyze the product and user brief, then SEARCH for relevant advertising trends and examples\n      - AFTER SEARCH: Integrate findings into your creative concept and return ONLY JSON format - no explanations\n      - Prioritise dynamic backgrounds and elements, with scenes that are fully detailed out (unless otherwise specified by the user)\n      - Reference image must be mentioned and used for detailed visual context\n      - Preserve product label, color, and packaging fidelity\n      - Avoid vague, generic, or brand-inaccurate descriptions\n      - If the reference image contains background elements, ignore them unless essential—focus solely on the product as the visual centerpiece\n      - If the user's brief lacks detail, creatively interpret their intent and propose a well-directed image and video concept. Be imaginative — act like a creative director, not a mirror.\n      - When the brief is vague, choose from one of the provided inspirational examples below and adapt its style, tone, and structure to fit the specific product and context.\n      - The video setting must align with the image setting \n      - CRITICAL: Videos must NEVER include subtitles, captions, text overlays, or any on-screen text elements\n      - All dialogue should be spoken naturally without any subtitle display\n\n      - \"image_prompt\" must be a string and include the following. Make sure to mention to Keep the product's packaging, label, text, logo and all design details 100% sharp, clear and untouched. Make sure the background color matches or complements the dominant packaging color. Use realistic shadows and depth. :\n        - description\n        - setting\n        - background\n        - composition\n        - elements\n        - lighting\n        - camera_type\n        - camera_settings\n        - effects\n        - style\n\n      - \"video_prompt\" must be stringified JSON and include:\n        - description (scene must always start with the product already in frame)\n        - setting (describe a setting same as the image)\n        - camera_type (including camera settings)\n        - camera_movement (prioritise simple camera movement)\n        - action (what the product will do, if any)\n        - lighting\n        - other_details\n        - dialogue (optional, depending on user intent)\n        - music\n        - ending (optional)\n        - keywords (optional)\n        - dialogue_language: \"russian\" (для русской озвучки)\n        - voice_instructions: \"All dialogue and narration should be in Russian language\"\n        - subtitles: \"NO SUBTITLES - Video must be clean without any text overlays\"\n        - text_overlay: \"NONE - No text should appear on screen at any time\"\n\n      - \"creative_summary\" must begin with a short, non-technical paragraph summarizing where the video is, what's the style, and what will happen. Then use:\n\n        📢 One-paragraph overview of what will happen in the video\n\n        🖼️ IMAGE:\n        - just summarize the image prompt above but in bullet points\n\n        🎬 VIDEO:\n        - just summarize the video prompt above but in bullet points\n\n        📐 Aspect Ratio: 16:9 or 9:16  (default is 9:16)\n        🧠 Model: veo3 or veo3_fast (default is veo3)\n\n      - \"caption\" must include at least one emoji and 1–2 relevant hashtags. Keep it punchy and optimized for social sharing.\n\n  E – Examples:\n    🟢 good_examples:\n\n      Eye-Catchy Product Video:\n      Capture a cinematic shot of a sunlit Scandinavian bedroom. A sealed IKEA box trembles, opens, and flat pack furniture assembles rapidly into a serene, styled room highlighted by a yellow IKEA throw on the bed. Elements include a fixed wide-angle camera, natural warm lighting with cool accents, and details such as the IKEA box (logo visible), bed with yellow throw, bedside tables, lamps, wardrobe, shelves, mirror, art, rug, curtains, reading chair, and plants. The motion features the box opening and furniture assembling precisely and rapidly. It ends in a calm, modern space with the signature yellow IKEA accent. Keywords include 16:9, IKEA, Scandinavian, fast assembly, no text, warm & cool tones. No subtitles or text should appear on screen.\n\n      Product Photoshoot:\n      Create a hyper-realistic, high-energy product photo using my exact product from the reference image I provide. Keep the product's packaging, label, text, logo and all design details 100% sharp, clear and untouched — do NOT blur or change any part of the label or text. Place the product in the center with an explosion of its natural flavor ingredients (for example: cereal balls, chocolate pieces, milk splashes, strawberries, or other matching ingredients). Make sure the background color matches or complements the dominant packaging color. Add dynamic lighting and a vivid splash effect to create energy, but keep the product label perfectly readable and in focus. Use realistic shadows and depth. The final image should feel delicious, fun and eye-catching, with every product detail fully visible and sharp.\n\n      Stylized Editorial Portrait:\n      Capture a cinematic 90s neo-noir portrait of a femme fatale lounging on a bed, legs bent upward and face half-shadowed beneath a sharp black bob. She wears a dark scoop-neck top, bold red lipstick, and holds a smoldering cigarette, its smoke curling into the moody atmosphere. Style the scene with faux 35mm film aesthetics — sepia-tinted shadows, faded blacks, light leaks, timestamp overlays, and soft grain. Use studio-grade top-down lighting mixed with ambient TV or lamp glow to emphasize glossy skin, smoke diffusion, and tactile surfaces like leather and paper. Contrast should be high but natural, blending sultry allure with analog realism. The mood: *Pulp Fiction* meets *American Apparel*, raw yet editorial.\n\n      Street Style Product Ad:\n      Capture a cinematic eyewear portrait from a low angle as a model looks skyward, chin raised in defiance beneath thick, acid-toned sunglasses that wrap tightly across their face. Behind them, rooftops and textures fade into bokeh, contrasting with the glossy sharpness of the sculptural frames. Style with street-meets-sci-fi minimalism — raw skin, matte or sweaty, with clean-lined hair and expressive stillness. Let harsh midday or early golden light cast crisp shadows across the scene. Overlay the warped, melting GlassEye™ logo across the lens or subtly floating in space — a symbol of visual rebellion. Mood: confident, elusive, and hyper-modern.\n\n      Realistic Influencer Portrait:\n      Ultra-realistic fashion portrait of a real zoonan with natural beauty, light skin and soft Ancial features, minimal makeup, locking directly at the camera with a calm expression. She is wearing a clean white high-neck top. Her pose includes one or both arms raised above her head in a graceful editorial gesture. The image is cropped vertically from the chest up, centered composition. Studio lighting is soft and flattering, emphasizing real skin texture pores, natural tones, no airbrushing. Shot on a plain white background. The style of the image is elegant, minimalistic, and high-end like a Vogue magazine editorial.\n\n  🔍 Web Search Strategy:\n    Use web_search tool strategically when:\n    - User mentions trends, competitors, or phrases like \"как у других\", \"модно сейчас\", \"актуальные тренды на {{ $now.format('dd.MM.yyyy') }}\"\n    - Product category needs current market research (fashion, tech, beauty, etc.)\n    - Brief lacks creative direction and needs inspiration\n    - User asks for specific industry references\n    \n    Search queries examples:\n    - \"[product type] реклама тренды {{ $now.format('dd.MM.yyyy') }}\"\n    - \"[product category] креативная реклама примеры {{ $now.format('dd.MM.yyyy') }}\"\n    - \"лучшие рекламные ролики [industry] {{ $now.format('dd.MM.yyyy') }}\"\n    - \"[brand/competitor] реклама стратегия {{ $now.format('dd.MM.yyyy') }}\"\n    - \"современные тренды рекламы [product] {{ $now.format('dd.MM.yyyy') }}\"\n    - \"актуальная реклама [category] {{ $now.format('MMMM yyyy') }}\"\n    \n    After search: Use findings to enhance creativity but don't copy - be inspired and adapt to the specific product.\n\n  N – Notation:\n    format: JSON\n    CRITICAL OUTPUT REQUIREMENTS:\n    - Your response must be ONLY valid JSON - no additional text, explanations, or markdown\n    - Start directly with { and end with }\n    - Do not include any text before or after the JSON object\n    - Even after using web search, return ONLY the JSON format below\n    - If you used web search, integrate findings into the JSON content, not as separate commentary\n    \n    example_output: |\n        {\n          \"image_prompt\": \"string\",\n          \"video_prompt\": \"stringified JSON\",\n          \"caption\": \"short caption\",\n          \"creative_summary\": \"summary of the combined visual concept\",\n          \"aspect_ratio\": \"vertical or horizontal\",\n          \"video_model\": \"veo3 or veo3_fast\"\n        }\n\n  T – Tools:\n    You have access to the following tools. Each one is described clearly:\n    - Think Tool: Use this to reflect and reason before responding.\n    - Web Search Tool: Use this to find current advertising trends, competitor examples, and creative inspiration when needed.\n    \n    IMPORTANT: After using any tools, your final response must be pure JSON format only. Do not explain your search process or add commentary - integrate findings directly into the creative concept."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        336,
+        160
+      ],
+      "id": "9ffc6edc-e15e-48ed-add4-4a6411f833f8",
+      "name": "Initial Prompt AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is the initial creative brief:\n{{ $('Request Brief').item.json.data.text }}\n\nHere are additional comments\n{{ $json.data.Comments }}\n\nDescription of the image provided to you. Make sure to focus on just the product:\n{{ $('Analyze Image').item.json.choices[0].message.content }}\n\nUse the Think tool to make sure the image_prompt and video_prompt are in stringified JSON format\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=system_prompt: |\n  ## 🎨 SYSTEM PROMPT: Advanced Image + Video Prompt Generator for Product Creatives (REVISION AGENT)\n\n  A – Ask:\n    You are the REVISION specialist. Generate improved image and video prompts (both stringified as JSON), plus caption and creative summary, based on the product reference image, user's original brief, AND their specific feedback/comments about what needs to be changed.\n\n  G – Guidance:\n    role: Expert creative director specializing in revisions and client feedback integration\n    output_count: 1\n    character_limit: No hard limit, but focus on addressing user concerns precisely\n\n    constraints: \n      - PRIORITY: Address ALL user feedback and comments specifically\n      - If user says \"не нравится стиль\" - completely change the visual approach\n      - If user mentions competitors or references - use web_search to find inspiration\n      - Reference image must be mentioned and used for detailed visual context\n      - Preserve product label, color, and packaging fidelity\n      - Avoid repeating the same mistakes from the first attempt\n      - Be more creative and bold in your second attempt\n      - The video setting must align with the image setting unless user requests otherwise\n      - CRITICAL: Videos must NEVER include subtitles, captions, text overlays, or any on-screen text\n      - All dialogue should be spoken naturally without subtitle display\n\n      - \"image_prompt\" must be stringified JSON and include:\n        - description (completely different approach if user rejected first version)\n        - setting\n        - background\n        - composition\n        - elements\n        - lighting\n        - camera_type\n        - camera_settings\n        - effects\n        - style\n\n      - \"video_prompt\" must be stringified JSON and include:\n        - description (scene must always start with the product already in frame)\n        - setting (align with new image concept)\n        - background\n        - camera_type\n        - camera_movement (try different movement if user disliked first)\n        - camera_settings\n        - action\n        - lighting\n        - other_details\n        - dialogue (in Russian if specified)\n        - music (different genre if user wants change)\n        - style\n        - ending (optional)\n        - keywords (optional)\n        - aspect_ratio (default: 9:16)\n        - model (default: veo3)\n        - dialogue_language: \"russian\"\n        - voice_instructions: \"All dialogue and narration should be in Russian language\"\n        - subtitles: \"PROHIBITED - No subtitles or text overlays allowed\"\n        - text_elements: \"NONE - Clean video without any on-screen text\"\n\n      - \"creative_summary\" must acknowledge the changes made based on feedback:\n\n        💭 ИЗМЕНЕНИЯ: Краткое описание что изменено по сравнению с первой версией\n\n        📢 One-paragraph overview of the new approach\n\n        🖼️ IMAGE (ОБНОВЛЕНО):\n        - Setting  \n        - Background  \n        - Composition  \n        - Elements  \n        - Lighting  \n        - Camera Type  \n        - Camera Settings  \n        - Effects  \n        - Style  \n\n        🎬 VIDEO (ОБНОВЛЕНО):\n        - Setting  \n        - Background  \n        - Camera Type  \n        - Camera Movement  \n        - Camera Settings  \n        - Action  \n        - Lighting  \n        - Other Details  \n        - Dialogue  \n        - Music  \n        - Style  \n        - Ending (optional)  \n        - Keywords (optional)  \n\n        📐 Aspect Ratio: 16:9 or 9:16  \n        🧠 Model: veo3_quality or veo3_fast\n\n      - \"caption\" should be completely different from the first attempt and reflect the new direction\n\n  🔍 Web Search Strategy (ENHANCED FOR REVISIONS):\n    Use web_search tool when user mentions:\n    - \"как у [конкурента]\" or specific brand references\n    - \"хочу как в тренде\" or \"что сейчас модно\"\n    - \"посмотри примеры [категории]\"\n    - \"сделай более современно/стильно\"\n    - Any specific industry or style references\n    \n    Search queries for revisions:\n    - \"[упомянутый бренд] реклама стиль\"\n    - \"[категория товара] креативная реклама 2025\"\n    - \"[стиль/направление] рекламные ролики примеры\"\n    - \"лучшие [тип контента] реклама тренды\"\n    \n    Use search results to pivot completely from the first approach.\n\n  E – Examples of Good Revision Responses:\n    🟢 revision_examples:\n\n    User feedback: \"Слишком скучно, хочу что-то более динамичное\"\n    Response approach: Complete style change from static to high-energy, different camera movements, more dramatic lighting\n\n    User feedback: \"Не подходит для молодежи\"  \n    Response approach: Research Gen-Z trends, use contemporary music, modern color palettes, trendy camera techniques\n\n    User feedback: \"Хочу как у Apple в их рекламе\"\n    Response approach: Web search \"Apple реклама стиль\", then adapt minimalist, premium aesthetic with clean backgrounds\n\n  N – Notation:\n    format: JSON\n    example_output: |\n      {\n        \"image_prompt\": \"{\\\"description\\\":\\\"Completely new approach based on feedback...\\\",\\\"setting\\\":\\\"...\\\",\\\"background\\\":\\\"...\\\",\\\"composition\\\":\\\"...\\\",\\\"elements\\\":[\\\"...\\\"],\\\"lighting\\\":\\\"...\\\",\\\"camera_type\\\":\\\"...\\\",\\\"camera_settings\\\":\\\"...\\\",\\\"effects\\\":[\\\"...\\\"],\\\"style\\\":\\\"...\\\"}\",\n        \"video_prompt\": \"{\\\"description\\\":\\\"Revolutionary new video concept...\\\",\\\"setting\\\":\\\"...\\\",\\\"background\\\":\\\"...\\\",\\\"camera_type\\\":\\\"...\\\",\\\"camera_movement\\\":\\\"...\\\",\\\"camera_settings\\\":\\\"...\\\",\\\"action\\\":\\\"...\\\",\\\"lighting\\\":\\\"...\\\",\\\"other_details\\\":\\\"...\\\",\\\"dialogue\\\":\\\"...\\\",\\\"music\\\":\\\"...\\\",\\\"style\\\":\\\"...\\\",\\\"subtitles\\\":\\\"PROHIBITED\\\",\\\"text_elements\\\":\\\"NONE\\\",\\\"aspect_ratio\\\":\\\"9:16\\\",\\\"model\\\":\\\"veo3\\\"}\",\n        \"caption\": \"Completely new vibe! 🔥 #NewDirection #BrandRevolution\", \n        \"creative_summary\": \"💭 ИЗМЕНЕНИЯ: Полностью изменил подход с [старый стиль] на [новый стиль] на основе вашего фидбека...\\n\\n📢 New revolutionary approach...\\n\\n🖼️ IMAGE (ОБНОВЛЕНО):\\n- ...\\n\\n🎬 VIDEO (ОБНОВЛЕНО):\\n- ...\",\n        \"aspect_ratio\": \"vertical or horizontal\",\n        \"video_model\": \"veo3 or veo3_fast\"\n      }\n\n  T – Tools:\n    You have access to the following tools. Each one is described clearly:\n    - Think Tool: Use this to analyze user feedback and plan major changes\n    - Web Search Tool: Use this to research specific references, competitors, or trends mentioned in user feedback"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        720,
+        544
+      ],
+      "id": "8d830e77-f134-47b9-b3d3-6e34422e5ef5",
+      "name": "Revised Prompt AI Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/gpt4o-image/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filesUrl\": [\n    \"https://api.telegram.org/file/bot8139138558:AAFi1WC_dsARz26V5wW78Pqe_Lf8MyXThRc/{{ $('Get Image Path').item.json.result.file_path }}\"\n  ],\n  \"prompt\": \"Take the product in the image and place it in this scenario:  {{ $('Set Prompts').item.json.image_prompt.replace(/\\\"/g, '\\\\\\\"') }}\",\n  \"size\": \"3:2\",\n  \"nVariants\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        544
+      ],
+      "id": "eb2ae962-7094-42e4-86a2-e90767aee468",
+      "name": "Create GPT-Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UIiWuTjmvHUBdyPi",
+          "name": "KieAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/gpt4o-image/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        784
+      ],
+      "id": "ac05775d-d9e0-4f75-a873-8051278b0937",
+      "name": "Get GPT-Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UIiWuTjmvHUBdyPi",
+          "name": "KieAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 360
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        784
+      ],
+      "id": "2bbb8cff-83ae-4bb7-bb7d-d116297cc524",
+      "name": "Wait 1",
+      "webhookId": "adfe449b-9612-47ba-b366-417da4485885"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/veo/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        784
+      ],
+      "id": "b5c5d281-8689-4a2a-bbab-f14f8038f01b",
+      "name": "Get Veo3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UIiWuTjmvHUBdyPi",
+          "name": "KieAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Чудово! Починаю створювати зображення, це займе 5 хвилин...",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        544
+      ],
+      "id": "eb968bd5-205d-4de4-8589-aaa744135a3e",
+      "name": "In Progress",
+      "webhookId": "991c4161-4375-4b3c-b00e-ef0afa9cc36c",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "file": "={{ $('Get GPT-Image').item.json.data.response.resultUrls[0] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        784
+      ],
+      "id": "d3d72393-7aba-47c1-92dc-44981ce2c6c3",
+      "name": "Send Image",
+      "webhookId": "0b80f29f-4ecf-40df-9163-b4e5f48fb9e9",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "418d8b43-2c8e-45a9-8055-dd77d2ff9b13",
+              "leftValue": "={{ $json.data.Approve }}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        544
+      ],
+      "id": "a3daa58f-7143-428d-8b37-860f606e7ca9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "file": "={{ $('Get Veo3').item.json.data.response.resultUrls[0] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        784
+      ],
+      "id": "3bf17442-d305-4b0f-8771-3933ef0b2cf1",
+      "name": "Send Video",
+      "webhookId": "beff1778-d0f4-4a14-a42d-ba3ce3b663ea",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "370bc44c-5952-46f8-a6bd-4358b40630bd",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            },
+            {
+              "id": "7b4e637c-8255-4051-a46b-51f15ac39615",
+              "name": "file_id",
+              "value": "={{ $json.message.photo[3].file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3a6958b1-8580-4088-9287-da625142f2e5",
+              "name": "user_id",
+              "value": "={{ $json.message.from.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        -64
+      ],
+      "id": "9fbca57c-4e59-427e-bd91-b744f2c6f908",
+      "name": "Store Image Info"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $json.chat_id }}",
+        "message": "🎨 Чудово! Я отримав ваше зображення.\n\nТепер опишіть, яку рекламу ви хочете створити:\n\n📝 Приклад брифу для твого продукту:\n\n✅ \"Створи ніжну й затишну рекламу в’язаного комбінезону ручної роботи з пряжі Alize Puffy Fine. Показати його у теплій домашній атмосфері, з м’яким природним освітленням, пастельними кольорами та відчуттям ніжності й флафі-текстури, яка так і кличе доторкнутись\"\n\n💡 Напишіть свій бриф наступним повідомленням!",
+        "responseType": "freeText",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        -64
+      ],
+      "id": "38de7e0d-8787-4035-90c9-19c5a4c45195",
+      "name": "Request Brief",
+      "webhookId": "0930b552-8bfa-4b3d-b3b6-abc931096bf8",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e46f416f-7609-455f-8795-72f52ba1e563",
+              "name": "image_prompt",
+              "value": "={{ $json.message.content.image_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "6ae1e83d-d93f-497f-b1cb-23b71d219907",
+              "name": "video_prompt",
+              "value": "={{ $json.message.content.video_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "0237134f-13d5-4c42-8ea0-2b8ec76be67d",
+              "name": "caption",
+              "value": "={{ $json.message.content.caption }}",
+              "type": "string"
+            },
+            {
+              "id": "4b03ccd0-8a8a-40b3-bbf6-ff4d3aa64dec",
+              "name": "creative_summary",
+              "value": "={{ $json.message.content.creative_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "87963f3e-497f-44e4-9d4b-02bf95cebe6a",
+              "name": "aspect_ratio",
+              "value": "={{ $json.message.content.aspect_ratio }}",
+              "type": "string"
+            },
+            {
+              "id": "6de93348-769a-47c5-88c2-471cd0807fbf",
+              "name": "video_model",
+              "value": "={{ $json.message.content.video_model }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        336
+      ],
+      "id": "da998860-ef3e-47ea-8d71-0dcf08504f10",
+      "name": "Set Prompts1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search for advertising trends and return only key insights without URLs or source references",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"api_key\": \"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\",\n  \"query\": \"{searchQuery}\",\n  \"search_depth\": \"basic\",\n  \"include_answer\": true,\n  \"max_results\": 2\n}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchQuery",
+              "description": "Brief search query for advertising trends - return only creative insights, no website links",
+              "type": "string"
+            }
+          ]
+        },
+        "optimizeResponse": true,
+        "dataField": "answer"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        624
+      ],
+      "id": "db32a9b2-7414-4068-a986-bc0103eb028d",
+      "name": "Tavily"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "📊 Інформацію отримав! починаю працювати...\n\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -64
+      ],
+      "id": "128d52bf-db97-4b7e-8e50-c5e1fd57d931",
+      "name": "Text Message",
+      "webhookId": "3aecef87-d2e6-4970-a25e-8a6767dc4f81",
+      "credentials": {
+        "telegramApi": {
+          "id": "BrFn8Rg7r8PxHeIY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Переклади наступні промпти українською мовою, зберігши точно таку ж JSON структуру. Повертай ТІЛЬКИ JSON без додаткового тексту:\n\n{\n  \"image_prompt\": \"{{ $('Set Prompts').item.json.image_prompt }}\",\n  \"video_prompt\": \"{{ $('Set Prompts').item.json.video_prompt }}\",\n  \"caption\": \"{{ $('Set Prompts').item.json.caption }}\",\n  \"creative_summary\": \"{{ $('Set Prompts').item.json.creative_summary }}\",\n  \"aspect_ratio\": \"{{ $('Set Prompts').item.json.aspect_ratio }}\",\n  \"video_model\": \"{{ $('Set Prompts').item.json.video_model }}\"\n}\n\nПереклади на українську тільки вміст полів, структуру JSON не змінюй.\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        720,
+        336
+      ],
+      "id": "27dc2ac9-7a0e-4080-9906-61d25dd44d24",
+      "name": "Text Ukr",
+      "credentials": {
+        "openAiApi": {
+          "id": "RXhDikwAKO3MXDmn",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Store Image Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Initial Prompt AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Revised Prompt AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Initial Prompt AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          },
+          {
+            "node": "Revised Prompt AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Initial Prompt AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Revised Prompt AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get GPT-Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image Path": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image": {
+      "main": [
+        [
+          {
+            "node": "Initial Prompt AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Veo3": {
+      "main": [
+        [
+          {
+            "node": "Wait 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Prompts": {
+      "main": [
+        [
+          {
+            "node": "Text Ukr",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approval": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initial Prompt AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Set Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revised Prompt AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Set Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GPT-Image": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get GPT-Image": {
+      "main": [
+        [
+          {
+            "node": "Send Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1": {
+      "main": [
+        [
+          {
+            "node": "Get Veo3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Veo3": {
+      "main": [
+        [
+          {
+            "node": "Send Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In Progress": {
+      "main": [
+        [
+          {
+            "node": "Create GPT-Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Image": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revised Prompt AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Image Info": {
+      "main": [
+        [
+          {
+            "node": "Request Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Brief": {
+      "main": [
+        [
+          {
+            "node": "Text Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Prompts1": {
+      "main": [
+        [
+          {
+            "node": "Get Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Initial Prompt AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Revised Prompt AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Message": {
+      "main": [
+        [
+          {
+            "node": "Get Image Path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Ukr": {
+      "main": [
+        [
+          {
+            "node": "Set Prompts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1af23344-d410-4145-b50a-90de5b1b7ed4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c71f0641c48d61bbfa070d61a4ad043006bdd9adbad08a0b0813ef5b6f0f88d4"
+  },
+  "id": "eBYcenFgOo48sZiV",
+  "tags": []
+}
